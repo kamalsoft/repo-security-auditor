@@ -8,7 +8,7 @@
       "name": "repo-security-auditor",
       "source": "./plugin",
       "description": "Security auditor for repositories and third-party code. Reads the code without running it, finds vulnerabilities, data exfiltration, risky dependencies and agent misconfiguration, then gives a decision (REJECT, REVIEW BEFORE USE, USE WITH CONTROLS, USE) and a verdict, with evidence, before you adopt it. Checks skills, hooks and MCP servers as well.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "security",
       "tags": [
         "security",
