@@ -4,7 +4,7 @@ An AI skill that audits software repositories for security problems. It reads th
 
 The skill never runs the code it audits.
 
-**Author:** Kamalesh
+**Author:** Kamalesh · **License:** MIT (see [LICENSE](LICENSE))
 
 **Status:** the skill, its recursive review scripts, the installer, and the generated instructions for other agents are in the repository. They have been tested with simulated model output. A real end-to-end model run has not been completed.
 
@@ -100,10 +100,10 @@ claude plugin marketplace add ~/code/repo-security-auditor
 claude plugin install repo-security-auditor@repo-security-auditor-marketplace
 ```
 
-From GitHub:
+From GitHub (public):
 
 ```bash
-claude plugin marketplace add OWNER/REPO
+claude plugin marketplace add kamalsoft/repo-security-auditor
 claude plugin install repo-security-auditor@repo-security-auditor-marketplace
 ```
 
