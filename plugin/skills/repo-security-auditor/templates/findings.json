@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "repository": "{{REPOSITORY_NAME}}",
+  "audit_date": "{{YYYY-MM-DDTHH:MM:SSZ}}",
+  "mode": "audit | fix | audit-and-fix",
+  "commit": "{{hash}}",
+  "verdict": "SECURE_WITHIN_AUDIT_SCOPE | APPROVED_WITH_RESTRICTIONS | VULNERABLE | INCONCLUSIVE",
+  "tools": [
+    { "name": "{{tool}}", "version": "{{version}}", "advisory_db_date": "{{YYYY-MM-DD}}" }
+  ],
+  "findings": [
+    {
+      "id": "RSA-001",
+      "title": "{{short title}}",
+      "category": "exfiltration | secrets | network | application | dependency | agent | browser | infrastructure | configuration",
+      "severity": "CRITICAL | HIGH | MEDIUM | LOW | INFO",
+      "confidence": "confirmed | likely | possible",
+      "location": {
+        "file": "{{relative/path}}",
+        "line": 0,
+        "config_location": null
+      },
+      "affected_component": "{{name}}",
+      "explanation": "{{root cause}}",
+      "impact": "{{potential impact}}",
+      "evidence": "{{trace or output, secrets masked}}",
+      "reproduction": "{{steps}}",
+      "recommended_fix": "{{minimal change}}",
+      "verification": "{{check that proves the fix}}",
+      "remediation_class": "safe | review | critical",
+      "status": "open | partially_fixed | fixed_verified | not_fixed",
+      "status_reason": null,
+      "references": [ "{{CVE / GHSA / OWASP ID, if any}}" ]
+    }
+  ],
+  "data_flows": [
+    {
+      "id": "DF-001",
+      "source": "{{file, env, db, browser, log}}",
+      "transformations": [ "{{serialization, logging, telemetry}}" ],
+      "destination": "{{host or service}}",
+      "data_categories": [ "{{credentials, pii, source_code, environment, logs}}" ],
+      "authorized": true,
+      "consent_evidence": "{{documentation or config reference, or null}}",
+      "finding_id": null
+    }
+  ],
+  "checks_not_performed": [
+    { "area": "{{area}}", "reason": "{{reason}}" }
+  ],
+  "approvals_required": [
+    { "action": "{{e.g. rotate exposed key}}", "reason": "{{reason}}", "status": "pending" }
+  ]
+}

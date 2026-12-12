@@ -1,0 +1,14 @@
+{
+  "name": "repo-security-auditor-marketplace",
+  "owner": {
+    "name": "repo-security-auditor"
+  },
+  "plugins": [
+    {
+      "name": "repo-security-auditor",
+      "source": "./plugin",
+      "description": "Read-only security audit of repositories and third-party code, with decisions and verdicts."
+    }
+  ],
+  "description": "Security auditing skills for repositories and third-party code: decisions and verdicts before adoption."
+}

@@ -87,6 +87,46 @@ mkdir -p ~/.claude/skills && cp -R .claude/skills/repo-security-auditor ~/.claud
 
 ---
 
+### 4. Install as a Claude Code plugin (alternative)
+
+The repository is also a plugin marketplace. It contains one plugin, `repo-security-auditor`, in `plugin/`.
+
+From a local clone:
+
+```bash
+claude plugin marketplace add ~/code/repo-security-auditor
+claude plugin install repo-security-auditor@repo-security-auditor-marketplace
+```
+
+From GitHub:
+
+```bash
+claude plugin marketplace add OWNER/REPO
+claude plugin install repo-security-auditor@repo-security-auditor-marketplace
+```
+
+Inside Claude Code, the same steps are `/plugin marketplace add <source>` and `/plugin install repo-security-auditor@repo-security-auditor-marketplace`.
+
+Check the manifests before you share them:
+
+```bash
+claude plugin validate plugin
+claude plugin validate .
+```
+
+The plugin folder is a copy of the skill. Edit the skill in `.claude/skills/repo-security-auditor/`, then refresh the copy:
+
+```bash
+python3 .claude/skills/repo-security-auditor/install.py --build-plugin
+```
+
+After you change the copy, refresh the marketplace with `claude plugin marketplace update repo-security-auditor-marketplace`.
+
+Plugin limits:
+- The plugin manifest has no `author` and the plugin has no LICENSE file. Validation warns about both, and the plugin directory requires a license before it accepts a submission.
+- The skill's RLM steps use the path `.claude/skills/repo-security-auditor/rlm/`. Inside a plugin the scripts live in the plugin's own folder, so that path does not match. Not verified.
+- The install commands were checked against the local CLI's help text. They have not been run against a live marketplace.
+
 ## The skill
 
 The skill is one folder:

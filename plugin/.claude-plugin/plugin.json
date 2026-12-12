@@ -1,0 +1,6 @@
+{
+  "name": "repo-security-auditor",
+  "version": "0.1.0",
+  "description": "Recursive, read-only security audit of software repositories. Gives a decision (REJECT, REVIEW BEFORE USE, USE WITH CONTROLS, USE) and a verdict before third-party code is adopted.",
+  "keywords": ["security", "audit", "supply-chain", "exfiltration", "dependencies"]
+}

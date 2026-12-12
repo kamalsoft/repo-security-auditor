@@ -292,8 +292,30 @@ def detect_agents(target):
     return found
 
 
+def build_plugin(dry):
+    """Copy the skill into the Claude Code plugin at <repo>/plugin/skills/repo-security-auditor.
+
+    The plugin is a copy: edit the skill under .claude/skills/, then run this again.
+    """
+    repo_root = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+    plugin_skill = os.path.join(repo_root, "plugin", "skills", "repo-security-auditor")
+    manifest = os.path.join(repo_root, "plugin", ".claude-plugin", "plugin.json")
+    if not os.path.exists(manifest):
+        sys.exit(f"error: plugin manifest missing: {manifest}")
+    if os.path.exists(plugin_skill) and tree_hash(plugin_skill) == tree_hash(HERE):
+        print(f"unchanged  {plugin_skill}")
+        return
+    print(("would copy " if dry else "copied     ") + f"{HERE} -> {plugin_skill}")
+    if not dry:
+        if os.path.exists(plugin_skill):
+            shutil.rmtree(plugin_skill)
+        shutil.copytree(HERE, plugin_skill, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--build-plugin", action="store_true",
+                   help="copy the skill into plugin/skills/ in this repository (for the Claude plugin)")
     p.add_argument("--target", help="project folder to install into")
     p.add_argument("--agents", default="auto",
                    help="auto (default: detected agents), all, or a comma list from: " + ", ".join(AGENTS))
@@ -305,6 +327,9 @@ def main():
     p.add_argument("--uninstall", action="store_true", help="remove what this installer added")
     p.add_argument("--status", action="store_true", help="show what is installed")
     args = p.parse_args()
+
+    if args.build_plugin:
+        return build_plugin(args.dry_run)
 
     if args.agents in ("auto", "all"):
         agents = args.agents
