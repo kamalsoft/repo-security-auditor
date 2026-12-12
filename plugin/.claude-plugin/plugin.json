@@ -1,13 +1,16 @@
 {
   "name": "repo-security-auditor",
   "version": "0.1.0",
-  "description": "Recursive, read-only security audit of software repositories. Gives a decision (REJECT, REVIEW BEFORE USE, USE WITH CONTROLS, USE) and a verdict before third-party code is adopted.",
+  "description": "Security auditor for repositories and third-party code. Reads the code without running it, finds vulnerabilities, data exfiltration, risky dependencies and agent misconfiguration, then gives a decision (REJECT, REVIEW BEFORE USE, USE WITH CONTROLS, USE) and a verdict, with evidence, before you adopt it. Checks skills, hooks and MCP servers as well.",
   "keywords": [
     "security",
     "audit",
     "supply-chain",
     "exfiltration",
-    "dependencies"
+    "dependencies",
+    "code-review",
+    "ai-agents",
+    "mcp"
   ],
   "author": {
     "name": "Kamalesh"
