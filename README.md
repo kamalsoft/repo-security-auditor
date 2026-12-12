@@ -4,6 +4,8 @@ An AI skill that audits software repositories for security problems. It reads th
 
 The skill never runs the code it audits.
 
+**Author:** Kamalesh
+
 **Status:** the skill, its recursive review scripts, the installer, and the generated instructions for other agents are in the repository. They have been tested with simulated model output. A real end-to-end model run has not been completed.
 
 ## Contents
