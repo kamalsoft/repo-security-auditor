@@ -2,7 +2,8 @@
 """Install the repo-security-auditor skill into a project, for one or more AI coding agents.
 
 Usage:
-  install.py --target DIR [--agents all | claude,copilot,codex,gemini,cursor,windsurf,cline]
+  install.py --target DIR [--agents auto | all | claude,copilot,codex,gemini,cursor,windsurf,cline]
+  install.py --target DIR --detect
              [--user-claude] [--dry-run] [--force]
   install.py --target DIR [--agents ...] --uninstall
   install.py --target DIR [--agents ...] --status
@@ -86,8 +87,11 @@ def backup(path, dry, log):
 
 def tree_hash(root):
     out = {}
-    for d, _, files in os.walk(root):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
         for name in files:
+            if name.endswith(".pyc"):
+                continue
             full = os.path.join(d, name)
             rel = os.path.relpath(full, root)
             with open(full, "rb") as fh:
@@ -227,10 +231,73 @@ def status(target, agents):
     shutil.rmtree(gen, ignore_errors=True)
 
 
+def detect_agents(target):
+    """Which agents are in use, from two kinds of evidence.
+
+    project: files or folders in the target project. Only these decide what auto-install does.
+    machine: a command on PATH, an app, or a folder in your home directory. Shown by --detect,
+             and never used to install into a project by itself.
+
+    Returns {agent: {"project": [reasons], "machine": [reasons]}}. Signals are evidence, not proof.
+    """
+    home = os.path.expanduser("~")
+
+    def here(*parts):
+        return os.path.exists(os.path.join(target, *parts))
+
+    def on_machine(*parts):
+        return os.path.exists(os.path.join(home, *parts))
+
+    def command(name):
+        return shutil.which(name) is not None
+
+    def app(name):
+        return os.path.exists(f"/Applications/{name}.app")
+
+    # (scope, label, present)
+    signals = {
+        "claude": [("project", "project .claude folder", here(".claude")),
+                   ("project", "project CLAUDE.md", here("CLAUDE.md")),
+                   ("machine", "claude command on PATH", command("claude")),
+                   ("machine", "~/.claude folder", on_machine(".claude"))],
+        "copilot": [("project", "project .github/copilot-instructions.md", here(".github", "copilot-instructions.md")),
+                    ("project", "project .github/prompts or .github/agents",
+                     here(".github", "prompts") or here(".github", "agents")),
+                    ("machine", "VS Code command on PATH", command("code")),
+                    ("machine", "~/.copilot folder", on_machine(".copilot"))],
+        "codex": [("project", "project .agents folder", here(".agents")),
+                  ("project", "project AGENTS.md", here("AGENTS.md")),
+                  ("machine", "codex command on PATH", command("codex")),
+                  ("machine", "~/.codex folder", on_machine(".codex"))],
+        "gemini": [("project", "project GEMINI.md", here("GEMINI.md")),
+                   ("machine", "gemini command on PATH", command("gemini")),
+                   ("machine", "~/.gemini folder", on_machine(".gemini"))],
+        "cursor": [("project", "project .cursor folder", here(".cursor")),
+                   ("machine", "cursor command on PATH", command("cursor")),
+                   ("machine", "Cursor application", app("Cursor")),
+                   ("machine", "~/.cursor folder", on_machine(".cursor"))],
+        "windsurf": [("project", "project .windsurfrules", here(".windsurfrules")),
+                     ("machine", "windsurf command on PATH", command("windsurf")),
+                     ("machine", "Windsurf application", app("Windsurf"))],
+        "cline": [("project", "project .clinerules", here(".clinerules"))],
+    }
+    found = {}
+    for agent, checks in signals.items():
+        entry = {"project": [], "machine": []}
+        for scope, label, ok in checks:
+            if ok:
+                entry[scope].append(label)
+        if entry["project"] or entry["machine"]:
+            found[agent] = entry
+    return found
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--target", help="project folder to install into")
-    p.add_argument("--agents", default="all", help="all, or a comma list from: " + ", ".join(AGENTS))
+    p.add_argument("--agents", default="auto",
+                   help="auto (default: detected agents), all, or a comma list from: " + ", ".join(AGENTS))
+    p.add_argument("--detect", action="store_true", help="show which agents are detected and exit")
     p.add_argument("--user-claude", action="store_true",
                    help="also install the Claude skill for your user account (~/.claude/skills)")
     p.add_argument("--dry-run", action="store_true", help="show what would change; change nothing")
@@ -239,8 +306,8 @@ def main():
     p.add_argument("--status", action="store_true", help="show what is installed")
     args = p.parse_args()
 
-    if args.agents == "all":
-        agents = AGENTS
+    if args.agents in ("auto", "all"):
+        agents = args.agents
     else:
         agents = [a.strip() for a in args.agents.split(",") if a.strip()]
         bad = [a for a in agents if a not in AGENTS]
@@ -260,6 +327,38 @@ def main():
     target = os.path.abspath(os.path.expanduser(args.target))
     if not os.path.isdir(target):
         p.error(f"target is not a directory: {target}")
+
+    detected = detect_agents(target)
+    if args.detect:
+        print(f"Agents detected for {target}")
+        print("(project = files in this project; machine = installed on this computer)")
+        for agent in AGENTS:
+            entry = detected.get(agent, {"project": [], "machine": []})
+            parts = []
+            if entry["project"]:
+                parts.append("project: " + "; ".join(entry["project"]))
+            if entry["machine"]:
+                parts.append("machine: " + "; ".join(entry["machine"]))
+            print(f"  {agent:<9} {' | '.join(parts) if parts else 'not detected'}")
+        return
+
+    if agents == "all":
+        agents = AGENTS
+    elif agents == "auto":
+        if args.status or args.uninstall:
+            # Cover every agent, so files from a tool you have since removed can still be cleaned up.
+            agents = AGENTS
+        else:
+            agents = [a for a in AGENTS if a in detected and detected[a]["project"]]
+            if not agents:
+                print(f"No agents detected in {target}.")
+                print("Auto-install looks for agent files in the project. To install anyway, use")
+                print("--agents claude,copilot,... or --agents all. See what was found with --detect.")
+                return
+            print("Installing for agents detected in this project: " + ", ".join(agents))
+            for a in agents:
+                print(f"  {a}: " + "; ".join(detected[a]["project"]))
+            print()
 
     if args.status:
         return status(target, agents)
